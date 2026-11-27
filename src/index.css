@@ -209,6 +209,39 @@ body {
     @apply max-w-[10rem] truncate text-sm font-semibold text-foreground;
   }
 
+  .navbar-logout {
+    @apply inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground transition;
+  }
+
+  .navbar-logout:hover:not(:disabled) {
+    border-color: var(--brand-ring);
+    color: var(--brand-strong);
+  }
+
+  .navbar-logout:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 30%, transparent);
+  }
+
+  .navbar-logout:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  .navbar-login {
+    @apply inline-flex h-9 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-brand-foreground transition;
+    text-decoration: none;
+    box-shadow: 0 8px 18px -12px var(--brand);
+  }
+
+  .navbar-login:hover {
+    background: var(--brand-strong);
+  }
+
+  .navbar-login:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 35%, transparent);
+  }
+
   .auth-page {
     @apply flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10;
     background:
@@ -351,5 +384,238 @@ body {
 
   .error-card .btn {
     @apply mt-8 min-w-48;
+  }
+
+  .page {
+    @apply min-h-[calc(100vh-4rem)] px-4 py-10;
+    background:
+      radial-gradient(56rem 28rem at 8% -12%, var(--brand-soft), transparent 60%),
+      radial-gradient(46rem 24rem at 108% 112%, color-mix(in oklab, var(--accent-warm) 28%, transparent), transparent 55%),
+      var(--surface);
+  }
+
+  .page-inner {
+    @apply container flex flex-col gap-6;
+  }
+
+  .page-header {
+    @apply flex flex-wrap items-end justify-between gap-4;
+  }
+
+  .page-heading {
+    @apply flex flex-col gap-1;
+  }
+
+  .page-title {
+    @apply text-2xl font-bold tracking-tight text-foreground;
+  }
+
+  .page-subtitle {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .panel {
+    @apply overflow-hidden rounded-2xl border border-border bg-card;
+    box-shadow: 0 28px 70px -45px oklch(0.3 0.08 172 / 0.45);
+  }
+
+  .table-wrap {
+    @apply w-full overflow-x-auto;
+  }
+
+  .data-table {
+    @apply w-full min-w-[44rem] border-collapse text-left text-sm;
+  }
+
+  .data-table thead th {
+    @apply border-b border-border bg-muted px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground;
+  }
+
+  .data-table tbody td {
+    @apply border-b border-border px-4 py-4 align-top text-foreground;
+  }
+
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .data-table tbody tr:hover {
+    background: color-mix(in oklab, var(--brand-soft) 45%, transparent);
+  }
+
+  .data-table tbody tr.is-loading {
+    @apply opacity-60;
+  }
+
+  .cell-title {
+    @apply font-semibold text-foreground;
+  }
+
+  .cell-muted {
+    @apply text-muted-foreground;
+  }
+
+  .cell-nowrap {
+    @apply whitespace-nowrap;
+  }
+
+  .cell-desc {
+    @apply mt-1 max-w-md text-sm text-muted-foreground;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .pill {
+    @apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold;
+    background: color-mix(in oklab, var(--brand) 15%, transparent);
+    color: var(--brand-strong);
+  }
+
+  .pill-danger {
+    background: color-mix(in oklab, var(--danger) 14%, transparent);
+    color: var(--danger);
+  }
+
+  .row-actions {
+    @apply flex flex-wrap items-center justify-end gap-2 text-sm;
+  }
+
+  .skeleton-bar {
+    @apply h-3 animate-pulse rounded-full bg-muted;
+  }
+
+  .state {
+    @apply flex flex-col items-center justify-center gap-2 px-6 py-16 text-center;
+  }
+
+  .state-title {
+    @apply text-base font-semibold text-foreground;
+  }
+
+  .state-message {
+    @apply max-w-sm text-sm text-muted-foreground;
+  }
+
+  .state .btn {
+    @apply mt-3 min-w-40;
+  }
+
+  .pagination {
+    @apply flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4;
+  }
+
+  .pagination-info {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .pagination-actions {
+    @apply flex items-center gap-2;
+  }
+
+  .page-btn {
+    @apply inline-flex h-9 min-w-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground transition;
+  }
+
+  .page-btn:hover:not(:disabled) {
+    border-color: var(--brand-ring);
+    color: var(--brand-strong);
+  }
+
+  .page-btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .page-btn-active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--brand-foreground);
+  }
+
+  .page-btn-active:hover:not(:disabled) {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--brand-foreground);
+  }
+
+  .form-card {
+    @apply mx-auto w-full max-w-2xl rounded-2xl border border-border bg-card p-8;
+    box-shadow: 0 28px 70px -45px oklch(0.3 0.08 172 / 0.55);
+  }
+
+  .form-card-header {
+    @apply mb-6 flex flex-col gap-1.5;
+  }
+
+  .form-card-title {
+    @apply text-2xl font-bold text-foreground;
+  }
+
+  .form-card-subtitle {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .back-link {
+    @apply mb-2 w-fit text-sm font-semibold text-brand-strong;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .form-textarea {
+    @apply w-full rounded-lg border border-input bg-background px-3.5 py-3 text-sm text-foreground transition placeholder:text-muted-foreground;
+    min-height: 8rem;
+    resize: vertical;
+    outline: none;
+  }
+
+  .form-textarea:focus {
+    border-color: var(--brand-ring);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 22%, transparent);
+  }
+
+  .form-textarea:disabled {
+    @apply cursor-not-allowed bg-muted text-muted-foreground;
+  }
+
+  .form-textarea-invalid {
+    border-color: var(--danger);
+  }
+
+  .form-textarea-invalid:focus {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--danger) 20%, transparent);
+  }
+
+  .form-row {
+    @apply grid grid-cols-1 gap-4 sm:grid-cols-2;
+  }
+
+  .form-actions {
+    @apply flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end;
+  }
+
+  .btn-ghost {
+    @apply h-11 border border-border bg-background px-4 text-foreground;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--brand-ring);
+    color: var(--brand-strong);
+  }
+
+  .btn-danger {
+    @apply h-11 bg-danger text-white;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    filter: brightness(0.94);
+  }
+
+  .btn-sm {
+    @apply h-9 gap-1.5 px-3 text-xs;
   }
 }
