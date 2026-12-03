@@ -1,6 +1,6 @@
+import TaskDetail from '@/features/tasks/pages/tasks/TaskDetail'
 import Tasks from '@/features/tasks/pages/tasks/Tasks'
 import ProtectedRoute from '@/protectedRoutes/ProtectedRoute'
-import React from 'react'
 import { Outlet, Route } from 'react-router'
 
 const StudentLayout = () => {
@@ -16,5 +16,6 @@ export default StudentLayout
 export const StudentRoutes = (
     <>
         <Route index element={<Tasks />}/>
+        <Route path="tasks/:id" element={<TaskDetail />} />
     </>
 )

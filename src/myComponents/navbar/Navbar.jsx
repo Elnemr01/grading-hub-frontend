@@ -28,7 +28,7 @@ const Navbar = () => {
 
                         <button
                             type="button"
-                            className="navbar-logout"
+                            className="navbar-logout bg-red-500 text-white hover:border-transparent"
                             onClick={logout}
                             disabled={isPending}
                             aria-label="Log out"
@@ -37,7 +37,7 @@ const Navbar = () => {
                             {isPending ? 'Logging out…' : 'Logout'}
                         </button>
                     </div>
-                ) : isLogin ? (
+                ) : !isLogin ? (
                     <Link className="navbar-login" to="/login" onClick={() => setIsLogin(old => !old)}>
                         Login
                     </Link>

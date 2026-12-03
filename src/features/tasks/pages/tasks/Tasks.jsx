@@ -194,7 +194,12 @@ const Tasks = () => {
                             return (
                                 <tr key={task._id} className={isPlaceholderData ? 'is-loading' : undefined}>
                                     <td>
-                                        <div className="cell-title">{task.title}</div>
+                                        <Link
+                                            className="cell-title hover:underline"
+                                            to={`${isAdmin ? '/admin' : '/student'}/tasks/${task._id}`}
+                                        >
+                                            {task.title}
+                                        </Link>
                                         <div className="cell-desc">{task.description}</div>
                                     </td>
                                     <td className="cell-muted cell-nowrap">

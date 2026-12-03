@@ -17,7 +17,7 @@ export default UserLayout
 
 export const UserRoutes=(
     <>
-        <Route path="/login" element={<Login />} />
+        <Route path={"/login"} element={<Login />} />
         <Route path="/register" element={<Register />} />
     </>
 )
