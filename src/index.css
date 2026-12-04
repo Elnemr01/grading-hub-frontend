@@ -242,6 +242,28 @@ body {
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 35%, transparent);
   }
 
+  .navbar-end {
+    @apply flex items-center gap-2.5;
+  }
+
+  .navbar-lang {
+    @apply inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground transition;
+  }
+
+  .navbar-lang:hover {
+    border-color: var(--brand-ring);
+    color: var(--brand-strong);
+  }
+
+  .navbar-lang:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 30%, transparent);
+  }
+
+  .navbar-lang-code {
+    @apply min-w-[1.5rem] text-center;
+  }
+
   .auth-page {
     @apply flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10;
     background:

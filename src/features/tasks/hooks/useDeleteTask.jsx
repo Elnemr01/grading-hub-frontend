@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { deleteTask } from '../services/services'
+import i18n from '@/i18n'
 
 const useDeleteTask = () => {
     const queryClient = useQueryClient()
@@ -10,12 +11,12 @@ const useDeleteTask = () => {
         mutationFn: deleteTask,
         onSuccess: (res) => {
             queryClient.invalidateQueries({ queryKey: ['tasks'] })
-            toast.success(res?.data?.message || 'Task deleted successfully')
+            toast.success(res?.data?.message || i18n.t('toasts.taskDeleted'))
         },
         onError: (err) => {
             toast.error(
                 err?.response?.data?.message ||
-                    'Something went wrong, please try again.'
+                    i18n.t('common.somethingWentWrong')
             )
         },
     })

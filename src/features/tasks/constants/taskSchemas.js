@@ -1,4 +1,5 @@
 import * as yup from 'yup'
+import i18n from '@/i18n'
 
 export const TASKS_PAGE_SIZE = 10
 
@@ -24,33 +25,33 @@ const isNotPast = (value) => {
 const titleField = yup
     .string()
     .trim()
-    .min(3, 'Title must be at least 3 characters')
-    .max(120, 'Title must be at most 120 characters')
-    .required('Title is required')
+    .min(3, () => i18n.t('tasks.validation.titleMin'))
+    .max(120, () => i18n.t('tasks.validation.titleMax'))
+    .required(() => i18n.t('tasks.validation.titleRequired'))
 
 const descriptionField = yup
     .string()
     .trim()
-    .min(10, 'Description must be at least 10 characters')
-    .max(2000, 'Description must be at most 2000 characters')
-    .required('Description is required')
+    .min(10, () => i18n.t('tasks.validation.descriptionMin'))
+    .max(2000, () => i18n.t('tasks.validation.descriptionMax'))
+    .required(() => i18n.t('tasks.validation.descriptionRequired'))
 
 const deadlineField = yup
     .date()
     .transform(emptyToNull)
-    .typeError('Enter a valid deadline')
+    .typeError(() => i18n.t('tasks.validation.deadlineType'))
     .nullable()
-    .required('Deadline is required')
+    .required(() => i18n.t('tasks.validation.deadlineRequired'))
 
 const maxGradeField = yup
     .number()
     .transform(emptyToNull)
-    .typeError('Max grade must be a number')
+    .typeError(() => i18n.t('tasks.validation.maxGradeType'))
     .nullable()
-    .integer('Max grade must be a whole number')
-    .min(1, 'Max grade must be at least 1')
-    .max(1000, 'Max grade must be at most 1000')
-    .required('Max grade is required')
+    .integer(() => i18n.t('tasks.validation.maxGradeInteger'))
+    .min(1, () => i18n.t('tasks.validation.maxGradeMin'))
+    .max(1000, () => i18n.t('tasks.validation.maxGradeMax'))
+    .required(() => i18n.t('tasks.validation.maxGradeRequired'))
 
 export const taskInitialValues = {
     title: '',
@@ -62,7 +63,11 @@ export const taskInitialValues = {
 export const addTaskSchema = yup.object({
     title: titleField,
     description: descriptionField,
-    deadline: deadlineField.test('not-past', 'Deadline cannot be in the past', isNotPast),
+    deadline: deadlineField.test(
+        'not-past',
+        () => i18n.t('tasks.validation.deadlinePast'),
+        isNotPast
+    ),
     maxGrade: maxGradeField,
 })
 

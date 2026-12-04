@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/contextAPI/UserProvider'
 import useTasks from '../../hooks/useTasks'
 import useDeleteTask from '../../hooks/useDeleteTask'
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4]
 
-const formatDate = (value) => {
+const formatDate = (value, locale) => {
     const date = new Date(value)
 
     if (Number.isNaN(date.getTime())) return '—'
 
-    return new Intl.DateTimeFormat('en-GB', {
+    return new Intl.DateTimeFormat(locale, {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
@@ -19,22 +20,24 @@ const formatDate = (value) => {
 }
 
 const getStatus = (task) => {
-    if (task.isDeleted) return { label: 'Deleted', className: 'pill pill-danger' }
+    if (task.isDeleted) return { labelKey: 'tasks.deleted', className: 'pill pill-danger' }
 
     const deadline = new Date(task.deadline)
     const today = new Date()
     today.setHours(0, 0, 0, 0)
 
     if (!Number.isNaN(deadline.getTime()) && deadline < today) {
-        return { label: 'Overdue', className: 'pill pill-danger' }
+        return { labelKey: 'tasks.overdue', className: 'pill pill-danger' }
     }
 
-    return { label: 'Open', className: 'pill' }
+    return { labelKey: 'tasks.open', className: 'pill' }
 }
 
 const Tasks = () => {
+    const { t, i18n } = useTranslation()
     const { gradingUser } = useAuth()
     const isAdmin = gradingUser?.role === 'admin'
+    const locale = i18n.language === 'ar' ? 'ar-EG' : 'en-GB'
 
     const [searchParams, setSearchParams] = useSearchParams()
     const rawPage = Number(searchParams.get('page'))
@@ -63,7 +66,7 @@ const Tasks = () => {
         if (confirmId === task._id) {
             return (
                 <div className="row-actions">
-                    <span className="cell-muted">Delete this task?</span>
+                    <span className="cell-muted">{t('tasks.deleteConfirm')}</span>
                     <button
                         type="button"
                         className="btn btn-danger btn-sm"
@@ -72,7 +75,7 @@ const Tasks = () => {
                             deleteTask(task._id, { onSettled: () => setConfirmId(null) })
                         }
                     >
-                        {isDeleting ? 'Deleting…' : 'Confirm'}
+                        {isDeleting ? t('tasks.deleting') : t('common.confirm')}
                     </button>
                     <button
                         type="button"
@@ -80,7 +83,7 @@ const Tasks = () => {
                         disabled={isDeleting}
                         onClick={() => setConfirmId(null)}
                     >
-                        Cancel
+                        {t('common.cancel')}
                     </button>
                 </div>
             )
@@ -89,7 +92,7 @@ const Tasks = () => {
         return (
             <div className="row-actions">
                 <Link className="btn btn-ghost btn-sm" to={`/admin/edit/${task._id}`}>
-                    Edit
+                    {t('common.edit')}
                 </Link>
                 <button
                     type="button"
@@ -97,7 +100,7 @@ const Tasks = () => {
                     onClick={() => setConfirmId(task._id)}
                     disabled={isDeleting}
                 >
-                    Delete
+                    {t('common.delete')}
                 </button>
             </div>
         )
@@ -140,14 +143,14 @@ const Tasks = () => {
         if (isError) {
             return (
                 <div className="state">
-                    <span className="state-title">Could not load tasks</span>
+                    <span className="state-title">{t('tasks.loadError')}</span>
                     <span className="state-message">
                         {error?.response?.data?.message ||
                             error?.message ||
-                            'Something went wrong, please try again.'}
+                            t('common.somethingWentWrong')}
                     </span>
                     <button type="button" className="btn btn-primary" onClick={refetch}>
-                        Try again
+                        {t('common.tryAgain')}
                     </button>
                 </div>
             )
@@ -156,15 +159,13 @@ const Tasks = () => {
         if (tasks.length === 0) {
             return (
                 <div className="state">
-                    <span className="state-title">No tasks here yet</span>
+                    <span className="state-title">{t('tasks.noTasks')}</span>
                     <span className="state-message">
-                        {isAdmin
-                            ? 'Create your first task to share it with students.'
-                            : 'There are no tasks on this page. Check back soon.'}
+                        {isAdmin ? t('tasks.noTasksHint') : t('tasks.noTasksPage')}
                     </span>
                     {isAdmin && (
                         <Link className="btn btn-primary" to="/admin/add">
-                            Add task
+                            {t('tasks.addTask')}
                         </Link>
                     )}
                 </div>
@@ -176,13 +177,13 @@ const Tasks = () => {
                 <table className="data-table">
                     <thead>
                         <tr>
-                            <th scope="col">Task</th>
-                            <th scope="col">Deadline</th>
-                            <th scope="col">Max grade</th>
-                            <th scope="col">Status</th>
+                            <th scope="col">{t('tasks.task')}</th>
+                            <th scope="col">{t('tasks.deadline')}</th>
+                            <th scope="col">{t('tasks.maxGrade')}</th>
+                            <th scope="col">{t('tasks.status')}</th>
                             {isAdmin && (
                                 <th scope="col">
-                                    <span className="sr-only">Actions</span>
+                                    <span className="sr-only">{t('common.actions')}</span>
                                 </th>
                             )}
                         </tr>
@@ -203,11 +204,11 @@ const Tasks = () => {
                                         <div className="cell-desc">{task.description}</div>
                                     </td>
                                     <td className="cell-muted cell-nowrap">
-                                        {formatDate(task.deadline)}
+                                        {formatDate(task.deadline, locale)}
                                     </td>
                                     <td>{task.maxGrade}</td>
                                     <td>
-                                        <span className={status.className}>{status.label}</span>
+                                        <span className={status.className}>{t(status.labelKey)}</span>
                                     </td>
                                     {isAdmin && <td>{renderActions(task)}</td>}
                                 </tr>
@@ -224,29 +225,27 @@ const Tasks = () => {
             <div className="page-inner container">
                 <header className="page-header">
                     <div className="page-heading">
-                        <h1 className="page-title">Tasks</h1>
+                        <h1 className="page-title">{t('tasks.title')}</h1>
                         <p className="page-subtitle">
-                            {isAdmin
-                                ? 'Create, edit and track every assignment.'
-                                : 'All your assignments in one place.'}
+                            {isAdmin ? t('tasks.subtitleAdmin') : t('tasks.subtitleStudent')}
                         </p>
                     </div>
 
                     {isAdmin && (
                         <Link className="btn btn-primary" to="/admin/add">
-                            Add task
+                            {t('tasks.addTask')}
                         </Link>
                     )}
                 </header>
 
-                <section className="panel" aria-label="Tasks list">
+                <section className="panel" aria-label={t('tasks.listLabel')}>
                     {renderBody()}
 
                     {!isPending && !isError && tasks.length > 0 && (
                         <div className="pagination">
                             <span className="pagination-info">
-                                Page {page}
-                                {isPlaceholderData ? ' · loading…' : ''}
+                                {t('common.pageLabel', { page })}
+                                {isPlaceholderData ? t('common.loadingDots') : ''}
                             </span>
 
                             <div className="pagination-actions">
@@ -256,7 +255,7 @@ const Tasks = () => {
                                     onClick={() => goToPage(page - 1)}
                                     disabled={page === 1 || isPlaceholderData}
                                 >
-                                    Previous
+                                    {t('common.previous')}
                                 </button>
 
                                 <span className="page-btn page-btn-active" aria-current="page">
@@ -269,7 +268,7 @@ const Tasks = () => {
                                     onClick={() => goToPage(page + 1)}
                                     disabled={!hasNext || isPlaceholderData}
                                 >
-                                    Next
+                                    {t('common.next')}
                                 </button>
                             </div>
                         </div>

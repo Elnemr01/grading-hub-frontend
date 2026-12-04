@@ -1,26 +1,27 @@
 import { Link, useParams } from 'react-router'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/contextAPI/UserProvider'
 import useTask from '../../hooks/useTask'
 import SubmitSection from '@/features/submission/components/SubmitSection'
 
-const formatDate = (value) => {
+const formatDate = (value, locale) => {
     const date = new Date(value)
 
     if (Number.isNaN(date.getTime())) return '—'
 
-    return new Intl.DateTimeFormat('en-GB', {
+    return new Intl.DateTimeFormat(locale, {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
     }).format(date)
 }
 
-const formatDateTime = (value) => {
+const formatDateTime = (value, locale) => {
     const date = new Date(value)
 
     if (Number.isNaN(date.getTime())) return '—'
 
-    return new Intl.DateTimeFormat('en-GB', {
+    return new Intl.DateTimeFormat(locale, {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
@@ -35,16 +36,18 @@ const getStatus = (task) => {
     today.setHours(0, 0, 0, 0)
 
     if (!Number.isNaN(deadline.getTime()) && deadline < today) {
-        return { label: 'Overdue', className: 'pill pill-danger' }
+        return { labelKey: 'tasks.overdue', className: 'pill pill-danger' }
     }
 
-    return { label: 'Open', className: 'pill' }
+    return { labelKey: 'tasks.open', className: 'pill' }
 }
 
 const TaskDetail = () => {
+    const { t, i18n } = useTranslation()
     const { id } = useParams()
     const { gradingUser } = useAuth()
     const isAdmin = gradingUser?.role === 'admin'
+    const locale = i18n.language === 'ar' ? 'ar-EG' : 'en-GB'
 
     const { task, isPending, isError, error, refetch } = useTask(id)
 
@@ -53,7 +56,7 @@ const TaskDetail = () => {
             return (
                 <section className="panel">
                     <div className="state">
-                        <span className="state-title">Loading task…</span>
+                        <span className="state-title">{t('tasks.loadingTask')}</span>
                         <div className="skeleton-bar mt-2 w-3/4" />
                         <div className="skeleton-bar mt-2 w-1/2" />
                     </div>
@@ -65,14 +68,14 @@ const TaskDetail = () => {
             return (
                 <section className="panel">
                     <div className="state">
-                        <span className="state-title">Could not load this task</span>
+                        <span className="state-title">{t('tasks.loadTaskError')}</span>
                         <span className="state-message">
                             {error?.response?.data?.message ||
                                 error?.message ||
-                                'Something went wrong, please try again.'}
+                                t('common.somethingWentWrong')}
                         </span>
                         <button type="button" className="btn btn-primary" onClick={refetch}>
-                            Try again
+                            {t('common.tryAgain')}
                         </button>
                     </div>
                 </section>
@@ -83,24 +86,24 @@ const TaskDetail = () => {
 
         return (
             <>
-                <section className="panel p-4" aria-label="Task details">
+                <section className="panel p-4" aria-label={t('tasks.detailsLabel')}>
                     <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h2 className="cell-title">{task.title}</h2>
-                            <span className={status.className}>{status.label}</span>
+                            <span className={status.className}>{t(status.labelKey)}</span>
                         </div>
 
                         {isAdmin && (
                             <div className="row-actions">
                                 <Link className="btn btn-ghost btn-sm" to={`/admin/edit/${task._id}`}>
-                                    Edit task
+                                    {t('tasks.editTask')}
                                 </Link>
                                 <Link
                                     className="btn btn-primary btn-sm"
                                     to={`/admin/tasks/${task._id}/submissions`}
                                     state={{taskId: task._id}}
                                 >
-                                    View submissions
+                                    {t('tasks.viewSubmissions')}
                                 </Link>
                             </div>
                         )}
@@ -108,22 +111,22 @@ const TaskDetail = () => {
 
                     <div className="grid gap-4">
                         <div>
-                            <h3 className="form-label">Description</h3>
+                            <h3 className="form-label">{t('tasks.description')}</h3>
                             <p className="cell-desc whitespace-pre-line">{task.description}</p>
                         </div>
 
                         <div className="form-row">
                             <div>
-                                <h3 className="form-label">Deadline</h3>
-                                <p className="cell-muted cell-nowrap">{formatDateTime(task.deadline)}</p>
+                                <h3 className="form-label">{t('tasks.deadline')}</h3>
+                                <p className="cell-muted cell-nowrap">{formatDateTime(task.deadline, locale)}</p>
                             </div>
                             <div>
-                                <h3 className="form-label">Max grade</h3>
+                                <h3 className="form-label">{t('tasks.maxGrade')}</h3>
                                 <p className="cell-muted">{task.maxGrade}</p>
                             </div>
                             <div>
-                                <h3 className="form-label">Created</h3>
-                                <p className="cell-muted cell-nowrap">{formatDate(task.createdAt)}</p>
+                                <h3 className="form-label">{t('tasks.created')}</h3>
+                                <p className="cell-muted cell-nowrap">{formatDate(task.createdAt, locale)}</p>
                             </div>
                         </div>
                     </div>
@@ -140,11 +143,11 @@ const TaskDetail = () => {
                 <header className="page-header">
                     <div className="page-heading">
                         <Link className="back-link" to={isAdmin ? '/admin' : '/student'}>
-                            ← Back to tasks
+                            {t('common.backToTasks')}
                         </Link>
-                        <h1 className="page-title">Task details</h1>
+                        <h1 className="page-title">{t('tasks.details')}</h1>
                         <p className="page-subtitle">
-                            Everything you need to know about this assignment.
+                            {t('tasks.detailsSubtitle')}
                         </p>
                     </div>
                 </header>

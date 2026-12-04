@@ -1,4 +1,5 @@
 import * as yup from 'yup'
+import i18n from '@/i18n'
 
 export const loginInitialValues = {
     email: '',
@@ -17,37 +18,37 @@ export const loginSchema = yup.object({
     email: yup
         .string()
         .trim()
-        .email('Enter a valid email address')
-        .required('Email is required'),
+        .email(() => i18n.t('auth.validation.validEmail'))
+        .required(() => i18n.t('auth.validation.emailRequired')),
     password: yup
         .string()
-        .min(6, 'Password must be at least 6 characters')
-        .required('Password is required'),
+        .min(6, () => i18n.t('auth.validation.passwordMin'))
+        .required(() => i18n.t('auth.validation.passwordRequired')),
 })
 
 export const registerSchema = yup.object({
     name: yup
         .string()
         .trim()
-        .min(2, 'Name must be at least 2 characters')
-        .required('Name is required'),
+        .min(2, () => i18n.t('auth.validation.nameMin'))
+        .required(() => i18n.t('auth.validation.nameRequired')),
     email: yup
         .string()
         .trim()
-        .email('Enter a valid email address')
-        .required('Email is required'),
+        .email(() => i18n.t('auth.validation.validEmail'))
+        .required(() => i18n.t('auth.validation.emailRequired')),
     studentId: yup
         .string()
         .trim()
-        .min(4, 'Student ID must be at least 4 characters')
-        .required('Student ID is required'),
+        .min(4, () => i18n.t('auth.validation.studentIdMin'))
+        .required(() => i18n.t('auth.validation.studentIdRequired')),
     role: yup
         .string()
-        .oneOf(['student'], 'Role must be student')
+        .oneOf(['student'], () => i18n.t('auth.validation.roleStudent'))
         .default('student')
-        .required('Role is required'),
+        .required(() => i18n.t('auth.validation.roleRequired')),
     password: yup
         .string()
-        .min(6, 'Password must be at least 6 characters')
-        .required('Password is required'),
+        .min(6, () => i18n.t('auth.validation.passwordMin'))
+        .required(() => i18n.t('auth.validation.passwordRequired')),
 })

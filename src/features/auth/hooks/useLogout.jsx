@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import toast from 'react-hot-toast'
 import { useAuth } from '@/contextAPI/UserProvider'
 import { logoutUser } from '../services/services'
+import i18n from '@/i18n'
 
 const useLogout = () => {
     const { setGradingUser } = useAuth()
@@ -14,13 +15,13 @@ const useLogout = () => {
         onSuccess: (res) => {
             localStorage.removeItem('gradingUser')
             setGradingUser(null)
-            toast.success(res?.data?.message || 'Logged out successfully')
+            toast.success(res?.data?.message || i18n.t('toasts.loggedOut'))
             navigate('/login', { replace: true })
         },
         onError: (err) => {
             toast.error(
                 err?.response?.data?.message ||
-                    'Something went wrong, please try again.'
+                    i18n.t('common.somethingWentWrong')
             )
         },
     })

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { useAuth } from '@/contextAPI/UserProvider'
 import { registerUser } from '../services/services'
 import toast from 'react-hot-toast'
+import i18n from '@/i18n'
 
 const useRegister = () => {
     const { setGradingUser } = useAuth()
@@ -20,7 +21,7 @@ const useRegister = () => {
         onError: (err) => {
             toast.error(
                 err?.response?.data?.message ||
-                    'Something went wrong, please try again.'
+                    i18n.t('common.somethingWentWrong')
             )
         }
     })

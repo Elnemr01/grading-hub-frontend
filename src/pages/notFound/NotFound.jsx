@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useAuth } from '@/contextAPI/UserProvider'
 
 const NotFound = () => {
+    const { t } = useTranslation()
     const navigate = useNavigate()
     const { gradingUser } = useAuth()
 
@@ -16,17 +18,16 @@ const NotFound = () => {
         <main className="error-page">
             <section className="error-card" aria-labelledby="error-title">
                 <span className="error-code" aria-hidden="true">404</span>
-                <h1 id="error-title" className="error-title">Page not found</h1>
+                <h1 id="error-title" className="error-title">{t('errors.notFoundTitle')}</h1>
                 <p className="error-message">
-                    Sorry, the page you are looking for doesn&apos;t exist or has been moved.
-                    Head back to your home page to keep going.
+                    {t('errors.notFoundMessage')}
                 </p>
                 <button
                     type="button"
                     className="btn btn-primary"
                     onClick={() => navigate(homePath)}
                 >
-                    Back to Home
+                    {t('errors.backHome')}
                 </button>
             </section>
         </main>

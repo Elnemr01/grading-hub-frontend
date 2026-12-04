@@ -1,4 +1,5 @@
 import * as yup from 'yup'
+import i18n from '@/i18n'
 
 export const SUBMISSIONS_PAGE_SIZE = 10
 
@@ -9,12 +10,12 @@ const isPdfFile = (file) =>
 
 const fileField = yup
     .mixed()
-    .required('A PDF file is required')
-    .test('is-file', 'Select a valid file', (value) => value instanceof File)
-    .test('is-pdf', 'Only PDF files are allowed', (value) => !value || isPdfFile(value))
+    .required(() => i18n.t('submissions.validation.pdfRequired'))
+    .test('is-file', () => i18n.t('submissions.validation.invalidFile'), (value) => value instanceof File)
+    .test('is-pdf', () => i18n.t('submissions.validation.pdfOnly'), (value) => !value || isPdfFile(value))
     .test(
         'max-size',
-        'File must be 10 MB or smaller',
+        () => i18n.t('submissions.validation.maxFileSize'),
         (value) => !value || value.size <= MAX_PDF_SIZE_BYTES
     )
 
@@ -38,17 +39,17 @@ export const buildGradeSchema = (maxGrade = 1000) => {
         grade: yup
             .number()
             .transform(emptyToNull)
-            .typeError('Grade must be a number')
+            .typeError(() => i18n.t('submissions.validation.gradeType'))
             .nullable()
-            .min(0, `Grade cannot be less than 0`)
-            .max(upperLimit, `Grade cannot be more than ${upperLimit}`)
-            .required('Grade is required'),
+            .min(0, () => i18n.t('submissions.validation.gradeMin'))
+            .max(upperLimit, () => i18n.t('submissions.validation.gradeMax', { max: upperLimit }))
+            .required(() => i18n.t('submissions.validation.gradeRequired')),
         feedback: yup
             .string()
             .trim()
-            .min(3, 'Feedback must be at least 3 characters')
-            .max(1000, 'Feedback must be at most 1000 characters')
-            .required('Feedback is required'),
+            .min(3, () => i18n.t('submissions.validation.feedbackMin'))
+            .max(1000, () => i18n.t('submissions.validation.feedbackMax'))
+            .required(() => i18n.t('submissions.validation.feedbackRequired')),
     })
 }
 

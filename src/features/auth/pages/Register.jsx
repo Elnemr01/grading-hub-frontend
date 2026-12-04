@@ -1,12 +1,14 @@
-    import { useFormik } from "formik";
-    import { Link } from "react-router";
-    import {
+import { useFormik } from "formik";
+import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
+import {
     registerInitialValues,
     registerSchema,
-    } from "@/features/auth/constants/authSchemas";
-    import useRegister from "../hooks/useRegister";
+} from "@/features/auth/constants/authSchemas";
+import useRegister from "../hooks/useRegister";
 
-    const Register = () => {
+const Register = () => {
+    const { t } = useTranslation();
     const {register,isPending} = useRegister();
 
     const formik = useFormik({
@@ -24,22 +26,22 @@
             <header className="auth-card-header">
             <span className="auth-mark">G</span>
             <h1 id="register-title" className="auth-title">
-                Create your account
+                {t("auth.createYourAccount")}
             </h1>
-            <p className="auth-subtitle">Join GradeHub as a student</p>
+            <p className="auth-subtitle">{t("auth.joinAsStudent")}</p>
             </header>
 
             <form className="auth-form" onSubmit={formik.handleSubmit} noValidate>
             <div className="form-group">
                 <label className="form-label" htmlFor="name">
-                Name
+                {t("auth.name")}
                 </label>
                 <input
                 id="name"
                 name="name"
                 type="text"
                 className={`form-input ${formik.touched.name && formik.errors.name ? "form-input-invalid" : ""}`}
-                placeholder="John Doe"
+                placeholder={t("auth.placeholders.name")}
                 autoComplete="name"
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -52,14 +54,14 @@
 
             <div className="form-group">
                 <label className="form-label" htmlFor="email">
-                Email
+                {t("auth.email")}
                 </label>
                 <input
                 id="email"
                 name="email"
                 type="email"
                 className={`form-input ${formik.touched.email && formik.errors.email ? "form-input-invalid" : ""}`}
-                placeholder="you@example.com"
+                placeholder={t("auth.placeholders.email")}
                 autoComplete="email"
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -72,14 +74,14 @@
 
             <div className="form-group">
                 <label className="form-label" htmlFor="studentId">
-                Student ID
+                {t("auth.studentId")}
                 </label>
                 <input
                 id="studentId"
                 name="studentId"
                 type="text"
                 className={`form-input ${formik.touched.studentId && formik.errors.studentId ? "form-input-invalid" : ""}`}
-                placeholder="e.g. 20260042"
+                placeholder={t("auth.placeholders.studentId")}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 value={formik.values.studentId}
@@ -91,7 +93,7 @@
 
             <div className="form-group">
                 <label className="form-label" htmlFor="password">
-                Password
+                {t("auth.password")}
                 </label>
                 <input
                 id="password"
@@ -115,15 +117,15 @@
                 disabled={isPending}
             >
                 {isPending
-                ? "Creating account…"
-                : "Create account"}
+                ? t("auth.creatingAccount")
+                : t("auth.createAccount")}
             </button>
             </form>
 
             <footer className="auth-footer">
-            Already have an account?{" "}
+            {t("auth.haveAccount")}{" "}
             <Link className="auth-link" to="/login">
-                Sign in
+                {t("auth.signInLink")}
             </Link>
             </footer>
         </section>

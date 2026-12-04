@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useFormik } from 'formik'
-import { Link, useLocation, useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { useTranslation } from 'react-i18next'
 import useTask from '@/features/tasks/hooks/useTask'
 import useTaskSubmissions from '../../hooks/useTaskSubmissions'
 import useGradeSubmission from '../../hooks/useGradeSubmission'
@@ -17,12 +18,12 @@ const isDeadlinePassed = (value) => {
     return !Number.isNaN(deadline.getTime()) && deadline < new Date()
 }
 
-const formatDateTime = (value) => {
+const formatDateTime = (value, locale) => {
     const date = new Date(value)
 
     if (Number.isNaN(date.getTime())) return '—'
 
-    return new Intl.DateTimeFormat('en-GB', {
+    return new Intl.DateTimeFormat(locale, {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
@@ -32,6 +33,7 @@ const formatDateTime = (value) => {
 }
 
 const GradeForm = ({ submission, task, onClose }) => {
+    const { t } = useTranslation()
     const { grade: gradeSubmission, isPending } = useGradeSubmission()
 
     const formik = useFormik({
@@ -64,7 +66,7 @@ const GradeForm = ({ submission, task, onClose }) => {
             <div className="form-row">
                 <div className="form-group">
                     <label className="form-label" htmlFor={`grade-${submission._id}`}>
-                        Grade (0 – {task?.maxGrade ?? '—'})
+                        {t('submissions.gradeRange', { max: task?.maxGrade ?? '—' })}
                     </label>
                     <input
                         id={`grade-${submission._id}`}
@@ -74,7 +76,7 @@ const GradeForm = ({ submission, task, onClose }) => {
                         max={task?.maxGrade}
                         step={1}
                         className={fieldClass('grade')}
-                        placeholder="e.g. 85"
+                        placeholder={t('submissions.placeholders.grade')}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
                         value={formik.values.grade}
@@ -86,14 +88,14 @@ const GradeForm = ({ submission, task, onClose }) => {
 
             <div className="form-group">
                 <label className="form-label" htmlFor={`feedback-${submission._id}`}>
-                    Feedback
+                    {t('submissions.feedback')}
                 </label>
                 <textarea
                     id={`feedback-${submission._id}`}
                     name="feedback"
                     className={`form-textarea ${formik.touched.feedback && formik.errors.feedback ? 'form-textarea-invalid' : ''}`}
                     rows={3}
-                    placeholder="Share what went well and what could improve…"
+                    placeholder={t('submissions.placeholders.feedback')}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     value={formik.values.feedback}
@@ -109,20 +111,20 @@ const GradeForm = ({ submission, task, onClose }) => {
                     onClick={onClose}
                     disabled={isPending}
                 >
-                    Cancel
+                    {t('common.cancel')}
                 </button>
                 <button type="submit" className="btn btn-primary btn-sm" disabled={isPending}>
-                    {isPending ? 'Saving…' : 'Save grade'}
+                    {isPending ? t('submissions.saving') : t('submissions.saveGrade')}
                 </button>
             </div>
         </form>
     )
 }
 
-const TaskSubmissions = ({}) => {
+const TaskSubmissions = () => {
+    const { t, i18n } = useTranslation()
     const { id : taskId } = useParams()
-    const {state}= useLocation();
-    // const {taskId}=state
+    const locale = i18n.language === 'ar' ? 'ar-EG' : 'en-GB'
     const [searchParams, setSearchParams] = useSearchParams()
     const rawPage = Number(searchParams.get('page'))
     const page = Number.isFinite(rawPage) && rawPage > 1 ? Math.floor(rawPage) : 1
@@ -160,7 +162,9 @@ const TaskSubmissions = ({}) => {
                         />
                     ) : (
                         <span>
-                            Grading opens after the deadline ({formatDateTime(task?.deadline)}).
+                            {t('submissions.gradingOpensAfter', {
+                                date: formatDateTime(task?.deadline, locale),
+                            })}
                         </span>
                     )}
                 </div>
@@ -173,10 +177,12 @@ const TaskSubmissions = ({}) => {
                     type="button"
                     className="btn btn-ghost btn-sm"
                     disabled={!canGrade || isPlaceholderData}
-                    title={canGrade ? undefined : 'Grading opens after the deadline'}
+                    title={canGrade ? undefined : t('submissions.gradingOpensAfterTitle')}
                     onClick={() => setGradingId(submission._id)}
                 >
-                    {submission.status === 'graded' ? 'Edit grade' : 'Grade'}
+                    {submission.status === 'graded'
+                        ? t('submissions.editGrade')
+                        : t('submissions.gradeAction')}
                 </button>
             </div>
         )
@@ -217,14 +223,14 @@ const TaskSubmissions = ({}) => {
         if (isError) {
             return (
                 <div className="state">
-                    <span className="state-title">Could not load submissions</span>
+                    <span className="state-title">{t('submissions.loadSubmissionsError')}</span>
                     <span className="state-message">
                         {error?.response?.data?.message ||
                             error?.message ||
-                            'Something went wrong, please try again.'}
+                            t('common.somethingWentWrong')}
                     </span>
                     <button type="button" className="btn btn-primary" onClick={refetch}>
-                        Try again
+                        {t('common.tryAgain')}
                     </button>
                 </div>
             )
@@ -233,9 +239,9 @@ const TaskSubmissions = ({}) => {
         if (submissions.length === 0) {
             return (
                 <div className="state">
-                    <span className="state-title">No submissions yet</span>
+                    <span className="state-title">{t('submissions.noSubmissions')}</span>
                     <span className="state-message">
-                        Students have not submitted this task on this page.
+                        {t('submissions.noSubmissionsHint')}
                     </span>
                 </div>
             )
@@ -246,13 +252,13 @@ const TaskSubmissions = ({}) => {
                 <table className="data-table">
                     <thead>
                         <tr>
-                            <th scope="col">Student</th>
-                            <th scope="col">File</th>
-                            <th scope="col">Submitted</th>
-                            <th scope="col">Grade</th>
-                            <th scope="col">Feedback</th>
+                            <th scope="col">{t('submissions.student')}</th>
+                            <th scope="col">{t('submissions.file')}</th>
+                            <th scope="col">{t('submissions.submitted')}</th>
+                            <th scope="col">{t('submissions.grade')}</th>
+                            <th scope="col">{t('submissions.feedback')}</th>
                             <th scope="col">
-                                <span className="sr-only">Actions</span>
+                                <span className="sr-only">{t('common.actions')}</span>
                             </th>
                         </tr>
                     </thead>
@@ -261,7 +267,9 @@ const TaskSubmissions = ({}) => {
                             const student =
                                 typeof submission.student === 'object' ? submission.student : null
                             const statusLabel =
-                                submission.status === 'graded' ? 'Graded' : 'Submitted'
+                                submission.status === 'graded'
+                                    ? t('submissions.graded')
+                                    : t('submissions.submitted')
                             const statusClass =
                                 submission.status === 'graded' ? 'pill' : 'pill pill-danger'
 
@@ -272,7 +280,7 @@ const TaskSubmissions = ({}) => {
                                 >
                                     <td>
                                         <div className="cell-title">
-                                            {student?.name || 'Unknown student'}
+                                            {student?.name || t('submissions.unknownStudent')}
                                         </div>
                                         <div className="cell-desc">
                                             {student?.email || '—'}
@@ -286,11 +294,11 @@ const TaskSubmissions = ({}) => {
                                             target="_blank"
                                             rel="noreferrer"
                                         >
-                                            View PDF
+                                            {t('submissions.viewPdf')}
                                         </a>
                                     </td>
                                     <td className="cell-muted cell-nowrap">
-                                        {formatDateTime(submission.submittedAt)}
+                                        {formatDateTime(submission.submittedAt, locale)}
                                     </td>
                                     <td>
                                         <div className="flex items-center gap-2">
@@ -322,13 +330,15 @@ const TaskSubmissions = ({}) => {
                 <header className="page-header">
                     <div className="page-heading">
                         <Link className="back-link" to="/admin">
-                            ← Back to tasks
+                            {t('common.backToTasks')}
                         </Link>
                         <h1 className="page-title">
-                            {isTaskLoading ? 'Task submissions…' : `Submissions · ${task?.title ?? ''}`}
+                            {isTaskLoading
+                                ? t('submissions.loadingSubmissions')
+                                : t('submissions.pageTitle', { title: task?.title ?? '' })}
                         </h1>
                         <p className="page-subtitle">
-                            Every student submission for this task, with grading and feedback.
+                            {t('submissions.pageSubtitle')}
                         </p>
                     </div>
 
@@ -337,19 +347,19 @@ const TaskSubmissions = ({}) => {
                             className="btn btn-ghost"
                             to={`/admin/tasks/${task._id}`}
                         >
-                            View task
+                            {t('submissions.viewTask')}
                         </Link>
                     )}
                 </header>
 
-                <section className="panel" aria-label="Task submissions">
+                <section className="panel" aria-label={t('submissions.submissions')}>
                     {renderBody()}
 
                     {!isPending && !isError && submissions.length > 0 && (
                         <div className="pagination">
                             <span className="pagination-info">
-                                Page {page}
-                                {isPlaceholderData ? ' · loading…' : ''}
+                                {t('common.pageLabel', { page })}
+                                {isPlaceholderData ? t('common.loadingDots') : ''}
                             </span>
 
                             <div className="pagination-actions">
@@ -359,7 +369,7 @@ const TaskSubmissions = ({}) => {
                                     onClick={() => goToPage(page - 1)}
                                     disabled={page === 1 || isPlaceholderData}
                                 >
-                                    Previous
+                                    {t('common.previous')}
                                 </button>
 
                                 <span className="page-btn page-btn-active" aria-current="page">
@@ -372,7 +382,7 @@ const TaskSubmissions = ({}) => {
                                     onClick={() => goToPage(page + 1)}
                                     disabled={!hasNext || isPlaceholderData}
                                 >
-                                    Next
+                                    {t('common.next')}
                                 </button>
                             </div>
                         </div>

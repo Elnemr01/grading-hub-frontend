@@ -1,5 +1,6 @@
 import { useFormik } from 'formik'
 import { Link, useParams } from 'react-router'
+import { useTranslation } from 'react-i18next'
 import {
     addTaskSchema,
     editTaskSchema,
@@ -11,6 +12,7 @@ import useEditTask from '../../hooks/useEditTask'
 import useTask from '../../hooks/useTask'
 
 const AddTask = () => {
+    const { t } = useTranslation()
     const { id } = useParams()
     const isEdit = Boolean(id)
 
@@ -59,7 +61,7 @@ const AddTask = () => {
         if (isEdit && isLoadingTask) {
             return (
                 <div className="state">
-                    <span className="state-title">Loading task…</span>
+                    <span className="state-title">{t('tasks.loadingTask')}</span>
                 </div>
             )
         }
@@ -67,14 +69,14 @@ const AddTask = () => {
         if (isEdit && isTaskError) {
             return (
                 <div className="state">
-                    <span className="state-title">Could not load this task</span>
+                    <span className="state-title">{t('tasks.loadTaskError')}</span>
                     <span className="state-message">
                         {taskError?.response?.data?.message ||
                             taskError?.message ||
-                            'Something went wrong, please try again.'}
+                            t('common.somethingWentWrong')}
                     </span>
                     <button type="button" className="btn btn-primary" onClick={refetch}>
-                        Try again
+                        {t('common.tryAgain')}
                     </button>
                 </div>
             )
@@ -84,14 +86,14 @@ const AddTask = () => {
             <form className="auth-form" onSubmit={formik.handleSubmit} noValidate>
                 <div className="form-group">
                     <label className="form-label" htmlFor="title">
-                        Title
+                        {t('tasks.titleField')}
                     </label>
                     <input
                         id="title"
                         name="title"
                         type="text"
                         className={fieldClass('title')}
-                        placeholder="e.g. Build a REST API"
+                        placeholder={t('tasks.placeholders.title')}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
                         value={formik.values.title}
@@ -102,13 +104,13 @@ const AddTask = () => {
 
                 <div className="form-group">
                     <label className="form-label" htmlFor="description">
-                        Description
+                        {t('tasks.description')}
                     </label>
                     <textarea
                         id="description"
                         name="description"
                         className={`form-textarea ${formik.touched.description && formik.errors.description ? 'form-textarea-invalid' : ''}`}
-                        placeholder="Explain what students are expected to deliver…"
+                        placeholder={t('tasks.placeholders.description')}
                         rows={6}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
@@ -121,7 +123,7 @@ const AddTask = () => {
                 <div className="form-row">
                     <div className="form-group">
                         <label className="form-label" htmlFor="deadline">
-                            Deadline
+                            {t('tasks.deadline')}
                         </label>
                         <input
                             id="deadline"
@@ -138,7 +140,7 @@ const AddTask = () => {
 
                     <div className="form-group">
                         <label className="form-label" htmlFor="maxGrade">
-                            Max grade
+                            {t('tasks.maxGrade')}
                         </label>
                         <input
                             id="maxGrade"
@@ -147,7 +149,7 @@ const AddTask = () => {
                             min={1}
                             step={1}
                             className={fieldClass('maxGrade')}
-                            placeholder="e.g. 100"
+                            placeholder={t('tasks.placeholders.maxGrade')}
                             onChange={formik.handleChange}
                             onBlur={formik.handleBlur}
                             value={formik.values.maxGrade}
@@ -159,16 +161,16 @@ const AddTask = () => {
 
                 <div className="form-actions">
                     <Link className="btn btn-ghost" to="/admin">
-                        Cancel
+                        {t('common.cancel')}
                     </Link>
                     <button type="submit" className="btn btn-primary" disabled={isPending}>
                         {isPending
                             ? isEdit
-                                ? 'Saving…'
-                                : 'Creating…'
+                                ? t('tasks.saving')
+                                : t('tasks.creating')
                             : isEdit
-                              ? 'Save changes'
-                              : 'Create task'}
+                              ? t('tasks.saveChanges')
+                              : t('tasks.createTask')}
                     </button>
                 </div>
             </form>
@@ -181,15 +183,13 @@ const AddTask = () => {
                 <section className="form-card" aria-labelledby="task-form-title">
                     <header className="form-card-header">
                         <Link className="back-link" to="/admin">
-                            ← Back to tasks
+                            {t('common.backToTasks')}
                         </Link>
                         <h1 id="task-form-title" className="form-card-title">
-                            {isEdit ? 'Edit task' : 'New task'}
+                            {isEdit ? t('tasks.editTaskTitle') : t('tasks.newTask')}
                         </h1>
                         <p className="form-card-subtitle">
-                            {isEdit
-                                ? 'Update the task details, deadline or max grade.'
-                                : 'Share a new assignment with every student.'}
+                            {isEdit ? t('tasks.editTaskSubtitle') : t('tasks.newTaskSubtitle')}
                         </p>
                     </header>
 
