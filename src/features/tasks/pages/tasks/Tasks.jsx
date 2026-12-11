@@ -66,11 +66,11 @@ const Tasks = () => {
     const renderActions = (task) => {
         if (confirmId === task._id) {
             return (
-                <div className="row-actions flex items-center justify-center gap-4">
+                <div className="row-actions flex items-center justify-center gap-4 ">
                     <span className="cell-muted">{t('tasks.deleteConfirm')}</span>
                     <button
                         type="button"
-                        className="btn btn-danger btn-sm"
+                        className="btn btn-danger btn-sm "
                         disabled={isDeleting}
                         onClick={() =>
                             deleteTask(task._id, { onSettled: () => setConfirmId(null) })
@@ -97,7 +97,7 @@ const Tasks = () => {
                 </Link>
                 <button
                     type="button"
-                    className="btn btn-ghost btn-sm"
+                    className="btn btn-ghost btn-sm bg-red-500 text-white hover:border-transparent"
                     onClick={() => setConfirmId(task._id)}
                     disabled={isDeleting}
                 >
