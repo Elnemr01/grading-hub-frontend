@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { Languages } from 'lucide-react'
 import { toggleLanguage } from '@/i18n'
+import { getLanguageTargetLabel } from '@/myComponents/navbar/languageTarget'
 
 const LanguageSwitcher = () => {
     const { t, i18n } = useTranslation()
 
-    const target = i18n.language === 'ar' ? 'EN' : 'ع'
+    const target = getLanguageTargetLabel(i18n.language)
 
     return (
         <button

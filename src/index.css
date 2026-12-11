@@ -446,7 +446,7 @@ body {
   }
 
   .data-table {
-    @apply w-full min-w-[44rem] border-collapse text-left text-sm;
+    @apply w-full min-w-[44rem] border-collapse text-center text-sm;
   }
 
   .data-table thead th {
@@ -454,7 +454,7 @@ body {
   }
 
   .data-table tbody td {
-    @apply border-b border-border px-4 py-4 align-top text-foreground;
+    @apply border-b border-border px-4 py-4  text-foreground;
   }
 
   .data-table tbody tr:last-child td {
@@ -502,7 +502,7 @@ body {
   }
 
   .row-actions {
-    @apply flex flex-wrap items-center justify-end gap-2 text-sm;
+    @apply flex flex-wrap items-center justify-center gap-4 text-sm;
   }
 
   .skeleton-bar {

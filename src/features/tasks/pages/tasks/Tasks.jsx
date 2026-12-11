@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/contextAPI/UserProvider'
 import useTasks from '../../hooks/useTasks'
 import useDeleteTask from '../../hooks/useDeleteTask'
+import { Eye } from 'lucide-react'
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4]
 
@@ -65,7 +66,7 @@ const Tasks = () => {
     const renderActions = (task) => {
         if (confirmId === task._id) {
             return (
-                <div className="row-actions">
+                <div className="row-actions flex items-center justify-center gap-4">
                     <span className="cell-muted">{t('tasks.deleteConfirm')}</span>
                     <button
                         type="button"
@@ -181,11 +182,7 @@ const Tasks = () => {
                             <th scope="col">{t('tasks.deadline')}</th>
                             <th scope="col">{t('tasks.maxGrade')}</th>
                             <th scope="col">{t('tasks.status')}</th>
-                            {isAdmin && (
-                                <th scope="col">
-                                    <span className="sr-only">{t('common.actions')}</span>
-                                </th>
-                            )}
+                            <th scope="col">{t('tasks.procedures')}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -201,7 +198,7 @@ const Tasks = () => {
                                         >
                                             {task.title}
                                         </Link>
-                                        <div className="cell-desc">{task.description}</div>
+                                        {/* <div className="cell-desc">{task.description}</div> */}
                                     </td>
                                     <td className="cell-muted cell-nowrap">
                                         {formatDate(task.deadline, locale)}
@@ -210,6 +207,14 @@ const Tasks = () => {
                                     <td>
                                         <span className={status.className}>{t(status.labelKey)}</span>
                                     </td>
+                                    {!isAdmin && <td className="flex justify-center items-center gap-2">
+                                        <Link
+                                        className=""
+                                        to={`${isAdmin ? '/admin' : '/student'}/tasks/${task._id}`}
+                                        >
+                                            <Eye size={20} className='text-brand'/>
+                                    </Link>
+                                    </td>}
                                     {isAdmin && <td>{renderActions(task)}</td>}
                                 </tr>
                             )

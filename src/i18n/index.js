@@ -1,7 +1,7 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import en from '@/locales/en.json'
-import ar from '@/locales/ar.json'
+import en from './locales/en.json'
+import ar from './locales/ar.json'
 
 export const LANGUAGES = ['en', 'ar']
 export const LANGUAGE_STORAGE_KEY = 'gradehub_language'

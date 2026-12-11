@@ -9,6 +9,22 @@ const client = axios.create({
 });
 
 
+// req interceptor to language header
+
+client.interceptors.request.use(
+    (config) => {
+        const language = localStorage.getItem("gradehub_language") || "en";
+        config.headers["Accept-Language"] = language;
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
+    }
+);
+
+
+// res interceptor to handle 401 errors
+
 client.interceptors.response.use(
     (response) => {
         return response;

@@ -1,12 +1,13 @@
 {
   "nav": {
-    "brand": "جريد هَب",
+    "brand": "تقييم",
     "logout": "تسجيل الخروج",
     "loggingOut": "جارٍ تسجيل الخروج…",
     "logoutAria": "تسجيل الخروج",
     "login": "تسجيل الدخول",
     "createAccount": "إنشاء حساب",
-    "switchLanguage": "تغيير اللغة"
+    "switchLanguage": "تغيير اللغة",
+    "openMenu": "فتح القائمة"
   },
   "common": {
     "loading": "جارٍ التحميل",
@@ -70,6 +71,7 @@
     "titleField": "العنوان",
     "deadline": "الموعد النهائي",
     "maxGrade": "الدرجة القصوى",
+    "procedures": "الإجراءات",
     "status": "الحالة",
     "open": "مفتوحة",
     "overdue": "متأخرة",

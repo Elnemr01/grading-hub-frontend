@@ -6,7 +6,8 @@
     "logoutAria": "Log out",
     "login": "Login",
     "createAccount": "create account",
-    "switchLanguage": "Switch language"
+    "switchLanguage": "Switch language",
+    "openMenu": "Open menu"
   },
   "common": {
     "loading": "Loading",
@@ -70,6 +71,7 @@
     "titleField": "Title",
     "deadline": "Deadline",
     "maxGrade": "Max grade",
+    "procedures": "Procedures",
     "status": "Status",
     "open": "Open",
     "overdue": "Overdue",
