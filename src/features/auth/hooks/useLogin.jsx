@@ -11,7 +11,7 @@ const useLogin = () => {
 
     const { mutate: login, isPending, isError, error } = useMutation({
         mutationKey: ['login'],
-        mutationFn: loginUser,
+        mutationFn: (data)=> loginUser(data),
         onSuccess: (res) => {
             const user = res.data.data
             localStorage.setItem('gradingUser', JSON.stringify(user))
@@ -19,6 +19,7 @@ const useLogin = () => {
             navigate(user.role === 'admin' ? '/admin' : '/student', { replace: true })
         },
         onError: (err) => {
+            // console.log(err.response)
             toast.error(
                 err?.response?.data?.message ||
                     i18n.t('common.somethingWentWrong')

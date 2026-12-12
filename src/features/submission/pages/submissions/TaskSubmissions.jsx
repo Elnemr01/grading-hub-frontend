@@ -10,7 +10,7 @@ import {
     toGradeValues,
 } from '../../constants/submissionSchemas'
 
-const SKELETON_ROWS = [0, 1, 2, 3, 4]
+const SKELETON_CARDS = [0, 1, 2]
 
 const isDeadlinePassed = (value) => {
     if (!value) return false
@@ -32,7 +32,7 @@ const formatDateTime = (value, locale) => {
     }).format(date)
 }
 
-const GradeForm = ({ submission, task, onClose }) => {
+const GradeForm = ({ submission, task, disabled, onClose }) => {
     const { t } = useTranslation()
     const { grade: gradeSubmission, isPending } = useGradeSubmission()
 
@@ -53,6 +53,8 @@ const GradeForm = ({ submission, task, onClose }) => {
         },
     })
 
+    const isBusy = isPending || disabled
+
     const fieldClass = (name) =>
         `form-input ${formik.touched[name] && formik.errors[name] ? 'form-input-invalid' : ''}`
 
@@ -62,28 +64,26 @@ const GradeForm = ({ submission, task, onClose }) => {
         ) : null
 
     return (
-        <form className="auth-form mt-3" onSubmit={formik.handleSubmit} noValidate>
-            <div className="form-row">
-                <div className="form-group">
-                    <label className="form-label" htmlFor={`grade-${submission._id}`}>
-                        {t('submissions.gradeRange', { max: task?.maxGrade ?? '—' })}
-                    </label>
-                    <input
-                        id={`grade-${submission._id}`}
-                        name="grade"
-                        type="number"
-                        min={0}
-                        max={task?.maxGrade}
-                        step={1}
-                        className={fieldClass('grade')}
-                        placeholder={t('submissions.placeholders.grade')}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        value={formik.values.grade}
-                        disabled={isPending}
-                    />
-                    {showError('grade')}
-                </div>
+        <form className="auth-form" onSubmit={formik.handleSubmit} noValidate>
+            <div className="form-group">
+                <label className="form-label" htmlFor={`grade-${submission._id}`}>
+                    {t('submissions.gradeRange', { max: task?.maxGrade ?? '—' })}
+                </label>
+                <input
+                    id={`grade-${submission._id}`}
+                    name="grade"
+                    type="number"
+                    min={0}
+                    max={task?.maxGrade}
+                    step={1}
+                    className={fieldClass('grade')}
+                    placeholder={t('submissions.placeholders.grade')}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    value={formik.values.grade}
+                    disabled={isBusy}
+                />
+                {showError('grade')}
             </div>
 
             <div className="form-group">
@@ -99,31 +99,146 @@ const GradeForm = ({ submission, task, onClose }) => {
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     value={formik.values.feedback}
-                    disabled={isPending}
+                    disabled={isBusy}
                 />
                 {showError('feedback')}
             </div>
 
             <div className="form-actions">
+                {onClose && (
+                    <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={onClose}
+                        disabled={isBusy}
+                    >
+                        {t('common.cancel')}
+                    </button>
+                )}
                 <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={onClose}
-                    disabled={isPending}
+                    type="submit"
+                    className="btn btn-primary btn-sm"
+                    disabled={isBusy || !formik.dirty}
                 >
-                    {t('common.cancel')}
-                </button>
-                <button type="submit" className="btn btn-primary btn-sm" disabled={isPending}>
-                    {isPending ? t('submissions.saving') : t('submissions.saveGrade')}
+                    {isPending
+                        ? t('submissions.saving')
+                        : submission.status === 'graded'
+                          ? t('submissions.editGrade')
+                          : t('submissions.saveGrade')}
                 </button>
             </div>
         </form>
     )
 }
 
+const InfoItem = ({ label, children }) => (
+    <div className="flex flex-col gap-1">
+        <span className="cell-desc">{label}</span>
+        <div className="cell-title">{children}</div>
+    </div>
+)
+
+const SubmissionCard = ({ submission, task, canGrade, locale, isPlaceholderData }) => {
+    const { t } = useTranslation()
+    const [isEditing, setIsEditing] = useState(false)
+
+    const student = typeof submission.student === 'object' ? submission.student : null
+    const isGraded = submission.status === 'graded'
+    const showForm = !isGraded || isEditing
+    const statusLabel = isGraded ? t('submissions.graded') : t('submissions.submitted')
+    const statusClass = isGraded ? 'pill' : 'pill pill-danger'
+
+    return (
+        <article
+            className={`panel flex flex-col gap-4 p-5 ${isPlaceholderData ? 'is-loading' : ''}`}
+        >
+            {/* Header: student + status */}
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <div className="cell-title">
+                        {student?.name || t('submissions.unknownStudent')}
+                    </div>
+                    <div className="cell-desc">
+                        {student?.email || '—'}
+                        {student?.studentId ? ` · ${student.studentId}` : ''}
+                    </div>
+                </div>
+                <span className={statusClass}>{statusLabel}</span>
+            </div>
+
+            {/* Data */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <InfoItem label={t('submissions.file')}>
+                    <a
+                        className="btn btn-ghost btn-sm"
+                        href={submission.fileUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                    >
+                        {t('submissions.viewPdf')}
+                    </a>
+                </InfoItem>
+
+                <InfoItem label={t('submissions.submitted')}>
+                    <span className="cell-muted">
+                        {formatDateTime(submission.submittedAt, locale)}
+                    </span>
+                </InfoItem>
+
+                <InfoItem label={t('submissions.grade')}>
+                    <strong>
+                        {submission.grade ?? '—'}
+                        {submission.grade != null && task?.maxGrade
+                            ? ` / ${task.maxGrade}`
+                            : ''}
+                    </strong>
+                </InfoItem>
+            </div>
+
+            {submission.feedback && (
+                <div className="flex flex-col gap-1">
+                    <span className="cell-desc">{t('submissions.feedback')}</span>
+                    <p className="cell-muted whitespace-pre-line">{submission.feedback}</p>
+                </div>
+            )}
+
+            {/* Grading area below the data */}
+            <div className="border-t pt-4">
+                {canGrade ? (
+                    showForm ? (
+                        <GradeForm
+                            submission={submission}
+                            task={task}
+                            disabled={isPlaceholderData}
+                            onClose={isGraded ? () => setIsEditing(false) : undefined}
+                        />
+                    ) : (
+                        <div className="form-actions">
+                            <button
+                                type="button"
+                                className="btn btn-ghost btn-sm"
+                                disabled={isPlaceholderData}
+                                onClick={() => setIsEditing(true)}
+                            >
+                                {t('submissions.editGrade')}
+                            </button>
+                        </div>
+                    )
+                ) : (
+                    <span className="cell-muted">
+                        {t('submissions.gradingOpensAfter', {
+                            date: formatDateTime(task?.deadline, locale),
+                        })}
+                    </span>
+                )}
+            </div>
+        </article>
+    )
+}
+
 const TaskSubmissions = () => {
     const { t, i18n } = useTranslation()
-    const { id : taskId } = useParams()
+    const { id: taskId } = useParams()
     const locale = i18n.language === 'ar' ? 'ar-EG' : 'en-GB'
     const [searchParams, setSearchParams] = useSearchParams()
     const rawPage = Number(searchParams.get('page'))
@@ -140,82 +255,31 @@ const TaskSubmissions = () => {
         isPlaceholderData,
     } = useTaskSubmissions(taskId, page)
 
-    const [gradingId, setGradingId] = useState(null)
-
     const canGrade = isDeadlinePassed(task?.deadline)
 
     const goToPage = (nextPage) => {
-        setGradingId(null)
         setSearchParams(nextPage > 1 ? { page: String(nextPage) } : {})
         window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-
-    const renderActions = (submission) => {
-        if (gradingId === submission._id) {
-            return (
-                <div className="cell-muted">
-                    {canGrade ? (
-                        <GradeForm
-                            submission={submission}
-                            task={task}
-                            onClose={() => setGradingId(null)}
-                        />
-                    ) : (
-                        <span>
-                            {t('submissions.gradingOpensAfter', {
-                                date: formatDateTime(task?.deadline, locale),
-                            })}
-                        </span>
-                    )}
-                </div>
-            )
-        }
-
-        return (
-            <div className="row-actions">
-                <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    disabled={!canGrade || isPlaceholderData}
-                    title={canGrade ? undefined : t('submissions.gradingOpensAfterTitle')}
-                    onClick={() => setGradingId(submission._id)}
-                >
-                    {submission.status === 'graded'
-                        ? t('submissions.editGrade')
-                        : t('submissions.gradeAction')}
-                </button>
-            </div>
-        )
     }
 
     const renderBody = () => {
         if (isPending || isTaskLoading) {
             return (
-                <div className="table-wrap">
-                    <table className="data-table" aria-hidden="true">
-                        <tbody>
-                            {SKELETON_ROWS.map((row) => (
-                                <tr key={row}>
-                                    <td>
-                                        <div className="skeleton-bar w-1/2" />
-                                        <div className="skeleton-bar mt-2 w-3/4" />
-                                    </td>
-                                    <td>
-                                        <div className="skeleton-bar w-20" />
-                                    </td>
-                                    <td>
-                                        <div className="skeleton-bar w-24" />
-                                    </td>
-                                    <td>
-                                        <div className="skeleton-bar w-16" />
-                                    </td>
-                                    <td>
-                                        <div className="skeleton-bar ml-auto w-24" />
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                <div className="flex flex-col gap-4" aria-hidden="true">
+                    {SKELETON_CARDS.map((card) => (
+                        <div key={card} className="panel flex flex-col gap-4 p-5">
+                            <div>
+                                <div className="skeleton-bar w-1/3" />
+                                <div className="skeleton-bar mt-2 w-1/2" />
+                            </div>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                <div className="skeleton-bar w-24" />
+                                <div className="skeleton-bar w-32" />
+                                <div className="skeleton-bar w-16" />
+                            </div>
+                            <div className="skeleton-bar h-24 w-full" />
+                        </div>
+                    ))}
                 </div>
             )
         }
@@ -248,78 +312,17 @@ const TaskSubmissions = () => {
         }
 
         return (
-            <div className="table-wrap">
-                <table className="data-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">{t('submissions.student')}</th>
-                            <th scope="col">{t('submissions.file')}</th>
-                            <th scope="col">{t('submissions.submitted')}</th>
-                            <th scope="col">{t('submissions.grade')}</th>
-                            <th scope="col">{t('submissions.feedback')}</th>
-                            <th scope="col">
-                                <span className="sr-only">{t('common.actions')}</span>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {submissions.map((submission) => {
-                            const student =
-                                typeof submission.student === 'object' ? submission.student : null
-                            const statusLabel =
-                                submission.status === 'graded'
-                                    ? t('submissions.graded')
-                                    : t('submissions.submitted')
-                            const statusClass =
-                                submission.status === 'graded' ? 'pill' : 'pill pill-danger'
-
-                            return (
-                                <tr
-                                    key={submission._id}
-                                    className={isPlaceholderData ? 'is-loading' : undefined}
-                                >
-                                    <td>
-                                        <div className="cell-title">
-                                            {student?.name || t('submissions.unknownStudent')}
-                                        </div>
-                                        <div className="cell-desc">
-                                            {student?.email || '—'}
-                                            {student?.studentId ? ` · ${student.studentId}` : ''}
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <a
-                                            className="btn btn-ghost btn-sm"
-                                            href={submission.fileUrl}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                        >
-                                            {t('submissions.viewPdf')}
-                                        </a>
-                                    </td>
-                                    <td className="cell-muted cell-nowrap">
-                                        {formatDateTime(submission.submittedAt, locale)}
-                                    </td>
-                                    <td>
-                                        <div className="flex items-center gap-2">
-                                            <strong>
-                                                {submission.grade ?? '—'}
-                                                {submission.grade != null && task?.maxGrade
-                                                    ? ` / ${task.maxGrade}`
-                                                    : ''}
-                                            </strong>
-                                            <span className={statusClass}>{statusLabel}</span>
-                                        </div>
-                                    </td>
-                                    <td className="cell-desc">
-                                        {submission.feedback || '—'}
-                                    </td>
-                                    <td>{renderActions(submission)}</td>
-                                </tr>
-                            )
-                        })}
-                    </tbody>
-                </table>
+            <div className="flex flex-col gap-4">
+                {submissions.map((submission) => (
+                    <SubmissionCard
+                        key={submission._id}
+                        submission={submission}
+                        task={task}
+                        canGrade={canGrade}
+                        locale={locale}
+                        isPlaceholderData={isPlaceholderData}
+                    />
+                ))}
             </div>
         )
     }
@@ -352,7 +355,7 @@ const TaskSubmissions = () => {
                     )}
                 </header>
 
-                <section className="panel" aria-label={t('submissions.submissions')}>
+                <section aria-label={t('submissions.submissions')}>
                     {renderBody()}
 
                     {!isPending && !isError && submissions.length > 0 && (
